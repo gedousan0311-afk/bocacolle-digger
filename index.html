@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ボカコレ発掘機 β</title>
+<meta name="description" content="ボカコレ2026夏TOP100参加曲から、まだ知らない1曲とランダムに出会う非公式ツール">
+<meta property="og:title" content="ボカコレ発掘機 β">
+<meta property="og:description" content="人気順じゃない。ランキング順じゃない。まだ知らない1曲を掘る。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<style>
+:root{
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color-scheme:dark;
+  --bg:#0a0c10;--panel:#12161d;--panel2:#181e28;--line:#283140;
+  --text:#f5f7fb;--muted:#929bab;--accent:#f5f7fb;--accentText:#0b0d11;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  background:
+    radial-gradient(circle at 50% -10%,#1c2533 0,transparent 38%),
+    linear-gradient(180deg,#0b0e13 0%,#090b0f 100%);
+}
+main{width:min(760px,100%);margin:auto;padding:40px 18px 64px}
+.hero{text-align:center;margin-bottom:24px}
+.badge{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--line);
+  border-radius:999px;background:#11161e;color:#b9c1cc;font-size:12px;font-weight:700
+}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#dfe6ef;box-shadow:0 0 12px #dfe6ef}
+h1{font-size:clamp(32px,8vw,52px);letter-spacing:-.04em;margin:15px 0 10px}
+.catch{font-size:clamp(16px,3vw,20px);font-weight:800;margin:0 0 8px}
+.lead{color:var(--muted);line-height:1.75;margin:0 auto;max-width:610px}
+.howto{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 0
+}
+.step{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(18,22,29,.72)}
+.step b{display:block;font-size:13px;margin-bottom:4px}.step span{font-size:12px;color:var(--muted)}
+.card{
+  background:rgba(18,22,29,.95);border:1px solid var(--line);border-radius:22px;
+  padding:16px;box-shadow:0 18px 60px rgba(0,0,0,.28)
+}
+.status{
+  display:flex;align-items:center;min-height:24px;font-size:14px;color:#c7ced8;
+  padding:0 2px 10px
+}
+.player-wrap{
+  aspect-ratio:16/9;background:#050608;border:1px solid #202630;border-radius:16px;
+  overflow:hidden;display:grid;place-items:center
+}
+iframe{width:100%;height:100%;border:0}
+.placeholder{padding:30px;text-align:center;color:#687282;line-height:1.7}
+.buttons{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+button,a.btn{
+  border:0;border-radius:13px;padding:15px 14px;font-size:15px;font-weight:850;
+  cursor:pointer;text-align:center;text-decoration:none;transition:transform .08s ease,opacity .15s ease
+}
+button:active,a.btn:active{transform:translateY(1px)}
+button.primary{background:var(--accent);color:var(--accentText)}
+button.secondary,a.btn{background:#212834;color:#f5f7fb}
+button:disabled{opacity:.38;cursor:not-allowed}
+a.btn{grid-column:1/-1}
+.hidden{display:none!important}
+.meta{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:12px}
+.tag{padding:6px 9px;border-radius:999px;background:#1c222c;color:#9da7b5;font-size:11px}
+.note{
+  margin:15px 4px 0;color:#747e8e;font-size:11px;line-height:1.7;text-align:center
+}
+.footer{text-align:center;color:#626b78;font-size:11px;margin-top:18px}
+.error{color:#ffb1b1}
+@media(max-width:560px){
+  main{padding-top:24px}.howto{grid-template-columns:1fr}.buttons{grid-template-columns:1fr}
+  a.btn{grid-column:auto}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="badge">非公式 β</div>
+    <h1>ボカコレ発掘機</h1>
+    <p class="catch">人気順じゃない。ランキング順じゃない。まだ知らない1曲を掘る。</p>
+    <p class="lead">ボカコレ2026夏TOP100参加曲からランダムに1曲。<br>数字ではなく、偶然で曲と出会う。</p>
+
+    <div class="howto">
+      <div class="step"><b>1. 発掘</b><span>ランダムで1曲</span></div>
+      <div class="step"><b>2. 曲を聴く</b><span>数字は気にしない</span></div>
+      <div class="step"><b>3. また発掘</b><span>次の知らない1曲へ</span></div>
+    </div>
+  </header>
+
+  <section class="card">
+    <div id="status" class="status">曲リストを準備しています…</div>
+
+    <div class="player-wrap">
+      <div id="placeholder" class="placeholder">準備ができたら<br>「発掘スタート」を押してください。</div>
+      <iframe id="player" class="hidden" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+
+    
+
+    <div class="buttons">
+      <button id="startBtn" class="primary" disabled>発掘スタート</button>
+      <button id="nextBtn" class="secondary" disabled>次の曲を発掘</button>
+      <a id="fullBtn" class="btn hidden" target="_blank" rel="noopener noreferrer">ニコニコで開く ↗</a>
+    </div>
+
+    <div class="meta">
+      <span id="poolMeta" class="tag">取得 0曲</span>
+      <span class="tag">再生数・順位は非表示</span>
+      <span class="tag">ランダム発掘</span>
+    </div>
+
+    <p class="note">
+      曲を評価するためのツールではありません。まだ知らない曲と出会うための入口です。<br>
+      検索APIの反映には時間差があるため、開催直後の全投稿が含まれない場合があります。
+    </p>
+  </section>
+
+  <div class="footer">ボカコレを“競う場所”だけじゃなく、“掘る場所”にも。</div>
+</main>
+<script>
+const LIMIT=100;
+let videos=[],remaining=[];
+const $=id=>document.getElementById(id);
+const statusEl=$('status'),player=$('player'),placeholder=$('placeholder'),
+startBtn=$('startBtn'),nextBtn=$('nextBtn'),fullBtn=$('fullBtn'),poolMeta=$('poolMeta');
+
+async function loadPool(){
+  try{
+    statusEl.textContent='TOP100参加曲を取得中…';
+    let offset=0,total=Infinity,all=[];
+    while(offset<total){
+      const res=await fetch(`/api?offset=${offset}&limit=${LIMIT}`);
+      if(!res.ok) throw new Error(`API ${res.status}`);
+      const json=await res.json();
+      const chunk=Array.isArray(json.data)?json.data:[];
+      all.push(...chunk);
+      total=Number(json?.meta?.totalCount ?? all.length);
+      poolMeta.textContent=`取得 ${all.length}/${total||'?'}曲`;
+      if(!chunk.length||all.length>=total) break;
+      offset+=chunk.length;
+    }
+    const seen=new Set();
+    videos=all.filter(v=>v.contentId&&!seen.has(v.contentId)&&seen.add(v.contentId));
+    if(!videos.length) throw new Error('0件');
+    remaining=[...videos]; shuffle(remaining);
+    poolMeta.textContent=`取得 ${videos.length}曲`;
+    statusEl.textContent='準備完了。まだ知らない1曲を掘りに行こう。';
+    startBtn.disabled=false;
+    nextBtn.disabled=false;
+  }catch(e){
+    console.error(e);
+    statusEl.classList.add('error');
+    statusEl.textContent='曲リストの取得で止まりました。';
+    poolMeta.textContent='取得失敗';
+  }
+}
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+}
+
+function pickNext(){
+  if(!remaining.length){
+    remaining=[...videos];
+    shuffle(remaining);
+  }
+  return remaining.pop();
+}
+
+function discover(){
+  if(!videos.length)return;
+  const v=pickNext();
+
+  fullBtn.href=`https://www.nicovideo.jp/watch/${encodeURIComponent(v.contentId)}`;
+  fullBtn.classList.remove('hidden');
+
+  placeholder.classList.add('hidden');
+  player.classList.remove('hidden');
+
+  // No forced autoplay, no forced stop, no 15-second judgement.
+  player.src=`https://embed.nicovideo.jp/watch/${encodeURIComponent(v.contentId)}`;
+
+  statusEl.textContent='1曲発掘しました。好きなところまで聴いてください。';
+  startBtn.classList.add('hidden');
+}
+
+startBtn.onclick=discover;
+nextBtn.onclick=discover;
+loadPool();
+</script>
+</body>
+</html>
