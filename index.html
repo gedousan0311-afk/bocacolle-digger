@@ -188,6 +188,13 @@ function discover(){
   if(!videos.length)return;
   const v=pickNext();
 
+  stats.count += 1;
+  stats.history = [
+    {contentId:v.contentId, title:v.title || v.contentId},
+    ...stats.history.filter(x=>x.contentId!==v.contentId)
+  ].slice(0,10);
+  saveStats();
+
   fullBtn.href=`https://www.nicovideo.jp/watch/${encodeURIComponent(v.contentId)}`;
   fullBtn.classList.remove('hidden');
 
@@ -203,6 +210,7 @@ function discover(){
 
 startBtn.onclick=discover;
 nextBtn.onclick=discover;
+loadStats();
 loadPool();
 </script>
 </body>
