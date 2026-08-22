@@ -2,5 +2,8 @@
   "name": "bocacolle-digger",
   "version": "1.0.0",
   "private": true,
-  "description": "ボカコレ参加曲から、まだ知らない1曲とランダムに出会う非公式発掘ツール"
+  "description": "ボカコレ参加曲から、まだ知らない1曲とランダムに出会う非公式発掘ツール",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
 }
