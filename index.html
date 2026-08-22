@@ -70,7 +70,7 @@ a.btn{grid-column:1/-1}
 }
 .footer{text-align:center;color:#626b78;font-size:11px;margin-top:18px}
 .error{color:#ffb1b1}
-@media(max-width:560px){
+.history-box{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}.history-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#c7ced8;font-size:13px}.history-toggle{background:transparent!important;color:#9da7b5!important;padding:7px 0!important;font-size:12px!important}.history-list{margin-top:8px;display:grid;gap:7px}.history-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#181e28;border-radius:10px;padding:9px 11px}.history-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#d8dee8}.history-link{flex:none;color:#aeb8c6;text-decoration:none;font-size:11px}@media(max-width:560px){
   main{padding-top:24px}.howto{grid-template-columns:1fr}.buttons{grid-template-columns:1fr}
   a.btn{grid-column:auto}}
 </style>
@@ -112,7 +112,7 @@ a.btn{grid-column:1/-1}
       <span class="tag">ランダム発掘</span>
     </div>
 
-    <p class="note">
+    <section class="history-box"><div class="history-head"><strong>あなたの発掘記録：<span id="digCount">0</span>曲</strong><button id="historyToggle" class="history-toggle" type="button">最近発掘した曲 ▾</button></div><div id="historyList" class="history-list hidden"></div></section><p class="note">
       曲を評価するためのツールではありません。まだ知らない曲と出会うための入口です。<br>
       検索APIの反映には時間差があるため、開催直後の全投稿が含まれない場合があります。
     </p>
@@ -125,8 +125,19 @@ const LIMIT=100;
 let videos=[],remaining=[];
 const $=id=>document.getElementById(id);
 const statusEl=$('status'),player=$('player'),placeholder=$('placeholder'),
-startBtn=$('startBtn'),nextBtn=$('nextBtn'),fullBtn=$('fullBtn'),poolMeta=$('poolMeta');
+startBtn=$('startBtn'),nextBtn=$('nextBtn'),fullBtn=$('fullBtn'),poolMeta=$('poolMeta'),digCount=$('digCount'),historyToggle=$('historyToggle'),historyList=$('historyList');
 
+
+const STORAGE_KEY='bocacolleDiggerStatsV1';
+let stats={count:0,history:[]};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderStats(){
+ digCount.textContent=stats.count;
+ historyList.innerHTML=stats.history.length?stats.history.map(v=>`<div class="history-item"><span class="history-title" title="${esc(v.title)}">${esc(v.title)}</span><a class="history-link" target="_blank" rel="noopener noreferrer" href="https://www.nicovideo.jp/watch/${encodeURIComponent(v.contentId)}">開く ↗</a></div>`).join(''):'<div class="history-item"><span class="history-title">まだ発掘履歴はありません。</span></div>';
+}
+function loadStats(){try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(s&&Number.isFinite(s.count)&&Array.isArray(s.history))stats=s}catch(e){}renderStats()}
+function saveStats(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(stats))}catch(e){}renderStats()}
+historyToggle.onclick=()=>{historyList.classList.toggle('hidden');historyToggle.textContent=historyList.classList.contains('hidden')?'最近発掘した曲 ▾':'最近発掘した曲 ▴'};
 async function loadPool(){
   try{
     statusEl.textContent='TOP100参加曲を取得中…';
